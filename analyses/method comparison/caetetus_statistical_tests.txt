@@ -1,0 +1,23 @@
+Site: caetetus
+Shapiro-Wilk test of paired differences:
+
+	Shapiro-Wilk normality test
+
+data:  site_data$DeltaH
+W = 0.95509, p-value = 6.106e-07
+
+
+Paired test: Paired Wilcoxon signed-rank test
+
+	Wilcoxon signed rank test with continuity correction
+
+data:  site_data$Hmax and site_data$H_Vertex_mean
+V = 16060, p-value = 0.5074
+alternative hypothesis: true location shift is not equal to 0
+
+
+Standardised Major Axis regression:
+      group   n        r2          pval     Slope Slope_lowCI Slope_highCI      Int Int_lowCI Int_highCI Slope_test
+group   all 247 0.8654899 1.024414e-108 0.8430081   0.8049987    0.8828122 2.299989  1.599382   3.000596         NA
+      Slope_test_p Elev_test Elev_test_p
+group           NA        NA          NA

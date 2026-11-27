@@ -1,0 +1,6 @@
+"quadrat","subquad","map_final","num_tag","scientificName","DBHmax","Hmax","sample_type","stratum","new_DBH","H_Vertex_m","H_Vertex_m2","H_Vertex_mean","height_quality","stem_form","date","observations"
+"Z01","quad_10x10","16.4; 11.8","10150","Syagrus romanzoffiana",19,8.5,"stratified","S2",19,10.2,11.2,10.7,"good","straight",2026-09-17,
+"B02","quad_10x0","17; 6.7","1139","Syagrus romanzoffiana",19.7,16,"stratified","S4",20.2,9.8,10.1,9.95,"good","straight",2026-09-17,
+"L05","quad_0x10","3.1; 11.8","2515128","Syagrus romanzoffiana",9.5,5,"stratified","S1",10.2,4,3.9,3.95,"good","straight",2026-09-25,
+"L06","quad_0x10","6.2; 17.9","2515177","Syagrus romanzoffiana",15.2,8,"stratified","S2",15.9,8.7,8.2,8.45,"good","straight",2026-09-25,
+"Z00","quad_10x10","6.4; 5.8","51327","Syagrus romanzoffiana",13,12,"stratified","S4",13.1,6.7,6.4,6.55,"good","straight",2026-09-16,

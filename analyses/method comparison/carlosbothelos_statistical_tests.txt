@@ -1,0 +1,23 @@
+Site: carlosbothelos
+Shapiro-Wilk test of paired differences:
+
+	Shapiro-Wilk normality test
+
+data:  site_data$DeltaH
+W = 0.96341, p-value = 5.331e-06
+
+
+Paired test: Paired Wilcoxon signed-rank test
+
+	Wilcoxon signed rank test with continuity correction
+
+data:  site_data$Hmax and site_data$H_Vertex_mean
+V = 13876, p-value = 0.1137
+alternative hypothesis: true location shift is not equal to 0
+
+
+Standardised Major Axis regression:
+      group   n        r2          pval    Slope Slope_lowCI Slope_highCI        Int Int_lowCI Int_highCI Slope_test
+group   all 250 0.8525977 4.296828e-105 1.006746   0.9595645     1.056247 -0.4655212 -1.311408  0.3803662         NA
+      Slope_test_p Elev_test Elev_test_p
+group           NA        NA          NA

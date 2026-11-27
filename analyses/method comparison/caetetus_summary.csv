@@ -1,0 +1,2 @@
+"site","n","bias","MAE","RMSE","Shapiro_p","paired_test","paired_test_p","SMA_slope","SMA_intercept"
+"caetetus",247,-0.143522267206478,2.51437246963563,3.3571710063671,6.10600525369353e-07,"Paired Wilcoxon signed-rank test",0.507449784030683,0.843008145659076,2.29998920818204

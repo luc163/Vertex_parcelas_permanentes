@@ -1,0 +1,34 @@
+
+Call:
+lm(formula = d ~ incl_c + block_c, data = df)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.52346 -0.17210 -0.02366  0.13440  0.82919 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  0.04776    0.01501   3.182  0.00165 ** 
+incl_c       0.18889    0.03618   5.221  3.8e-07 ***
+block_c      0.02112    0.03711   0.569  0.56982    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.2358 on 244 degrees of freedom
+Multiple R-squared:  0.1408,	Adjusted R-squared:  0.1338 
+F-statistic:    20 on 2 and 244 DF,  p-value: 9.088e-09
+
+
+Confidence intervals:
+                  2.5 %     97.5 %
+(Intercept)  0.01819847 0.07731371
+incl_c       0.11763420 0.26015365
+block_c     -0.05197116 0.09420323
+
+Back-transformed coefficients:
+(Intercept)      incl_c     block_c 
+   1.048915    1.207913    1.021341 
+
+Variance inflation factors:
+  incl_c  block_c 
+1.311866 1.311866 

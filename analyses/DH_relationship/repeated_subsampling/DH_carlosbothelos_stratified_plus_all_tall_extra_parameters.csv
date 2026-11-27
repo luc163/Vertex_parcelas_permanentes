@@ -1,0 +1,14 @@
+"model","parameter","estimate"
+"Logarithmic","(Intercept)",-7.01941496408824
+"Logarithmic","log(new_DBH)",7.40612583134798
+"Hyperbolic_3","a",33.4149845204403
+"Hyperbolic_3","b",24.7075945876398
+"Chapman_Richards","a",27.3322758290534
+"Chapman_Richards","b",0.0322002249252161
+"Chapman_Richards","c",0.823822187845325
+"Weibull","a",27.6313288110812
+"Weibull","b",0.0554858796807043
+"Weibull","c",0.878107644383854
+"Monomolecular","a",27.0203504532624
+"Monomolecular","b",0.93676976901864
+"Monomolecular","c",0.0360406020182499

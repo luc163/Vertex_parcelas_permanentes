@@ -1,0 +1,24 @@
+Package: heightscomp
+Type: Package
+Title: Title of the height-comparison paper
+Version: 0.0.0.9000
+Authors@R: c(
+    person(given   = "Given",
+           family  = "Family",
+           role    = c("aut", "cre", "cph"),
+           email   = "name@institution.edu",
+           comment = c(ORCID = "0000-0000-0000-0000")))
+Description: Research compendium for the paper on tree height
+    comparisons. Contains the code to clean the field data, run the
+    analyses and produce all figures and tables of the paper.
+License: GPL (>= 2)
+Imports:
+    devtools,
+    dplyr,
+    ggplot2,
+    here,
+    readxl,
+    writexl
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2

@@ -1,0 +1,28 @@
+Site: assis
+Shapiro-Wilk test of paired differences:
+
+	Shapiro-Wilk normality test
+
+data:  site_data$DeltaH_log
+W = 0.99121, p-value = 0.1585
+
+
+Paired test: Paired t-test on log scale
+
+	One Sample t-test
+
+data:  site_data$DeltaH_log
+t = 14.009, df = 239, p-value < 2.2e-16
+alternative hypothesis: true mean is not equal to 0
+95 percent confidence interval:
+ 0.1987523 0.2637966
+sample estimates:
+mean of x 
+0.2312745 
+
+
+Standardised Major Axis regression:
+      group   n        r2         pval    Slope Slope_lowCI Slope_highCI      Int Int_lowCI Int_highCI Slope_test
+group   all 240 0.6541509 8.548895e-57 1.120508    1.039518     1.207809 1.118992 0.2703107   1.967674         NA
+      Slope_test_p Elev_test Elev_test_p
+group           NA        NA          NA

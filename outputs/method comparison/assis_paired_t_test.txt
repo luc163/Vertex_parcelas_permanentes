@@ -1,0 +1,12 @@
+
+	Paired t-test
+
+data:  site_data$Hmax and site_data$H_Vertex_mean
+t = 12.878, df = 239, p-value < 2.2e-16
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 1.883053 2.563197
+sample estimates:
+mean difference 
+       2.223125 
+

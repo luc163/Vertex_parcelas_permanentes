@@ -1,0 +1,2 @@
+"site","n","bias","MAE","RMSE","Shapiro_p","paired_test","paired_test_p","SMA_slope","SMA_intercept"
+"assis",292,2.18219178082192,2.67020547945205,3.42666068128397,0.0149637666485304,"Paired Wilcoxon signed-rank test",0,1.09196442208607,1.33300112578534
