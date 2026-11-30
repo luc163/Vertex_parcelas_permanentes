@@ -1,3 +1,0 @@
-"model","n_starts","n_converged","best_AIC","best_a","n_near_best","min_near_best_a","max_near_best_a","pct_high_a"
-"Weibull",60,60,1023.97851314422,59.4543769476141,60,59.4539441227667,59.4550185285809,0
-"Chapman_Richards",64,64,1023.94747062435,38.1260943601998,62,38.1258107988248,38.1264706141704,3.125

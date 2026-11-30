@@ -1,6 +1,0 @@
-"model","fit_success","fit_success_pct","n_selected","selected_pct","median_delta_AIC","mean_delta_AIC","high_weibull_a_pct"
-"Hyperbolic_3",200,100,200,100,0,0,NA
-"Logarithmic",200,100,0,0,8.49941902569969,8.4948737832317,NA
-"Chapman_Richards",200,100,0,0,0.978891335709932,0.985829294477388,NA
-"Weibull",200,100,0,0,0.858014420590962,0.866921129658879,0
-"Monomolecular",200,100,0,0,0.826809434351958,0.837696381311118,NA

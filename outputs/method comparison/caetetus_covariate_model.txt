@@ -1,3 +1,7 @@
+Site: caetetus
+Number of trees: 247
+
+Linear model with centered covariates:
 
 Call:
 lm(formula = d ~ incl_c + block_c, data = df)
@@ -19,7 +23,7 @@ Multiple R-squared:  0.1408,	Adjusted R-squared:  0.1338
 F-statistic:    20 on 2 and 244 DF,  p-value: 9.088e-09
 
 
-Confidence intervals:
+Confidence intervals (log scale):
                   2.5 %     97.5 %
 (Intercept)  0.01819847 0.07731371
 incl_c       0.11763420 0.26015365
@@ -28,6 +32,12 @@ block_c     -0.05197116 0.09420323
 Back-transformed coefficients:
 (Intercept)      incl_c     block_c 
    1.048915    1.207913    1.021341 
+
+Back-transformed confidence intervals:
+                2.5 %   97.5 %
+(Intercept) 1.0183651 1.080381
+incl_c      1.1248326 1.297129
+block_c     0.9493562 1.098783
 
 Variance inflation factors:
   incl_c  block_c 

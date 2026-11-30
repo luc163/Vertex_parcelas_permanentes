@@ -1,3 +1,7 @@
+Site: carlosbothelos
+Number of trees: 250
+
+Linear model with centered covariates:
 
 Call:
 lm(formula = d ~ incl_c + block_c, data = df)
@@ -19,7 +23,7 @@ Multiple R-squared:  0.04807,	Adjusted R-squared:  0.04036
 F-statistic: 6.237 on 2 and 247 DF,  p-value: 0.002278
 
 
-Confidence intervals:
+Confidence intervals (log scale):
                   2.5 %       97.5 %
 (Intercept) -0.05623124 -0.006788355
 incl_c       0.04501312  0.175488403
@@ -28,6 +32,12 @@ block_c     -0.08621635  0.040379356
 Back-transformed coefficients:
 (Intercept)      incl_c     block_c 
   0.9689815   1.1165580   0.9773421 
+
+Back-transformed confidence intervals:
+                2.5 %    97.5 %
+(Intercept) 0.9453205 0.9932346
+incl_c      1.0460416 1.1918282
+block_c     0.9173957 1.0412057
 
 Variance inflation factors:
   incl_c  block_c 

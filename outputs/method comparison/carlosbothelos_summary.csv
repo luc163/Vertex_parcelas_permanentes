@@ -1,2 +1,2 @@
-"site","n","bias","MAE","RMSE","Shapiro_p","paired_test","paired_test_p","SMA_slope","SMA_intercept"
-"carlosbothelos",250,-0.3596,2.1928,2.99722538358396,0.00291362661632104,"Wilcoxon signed-rank test on log scale",0.0273100331149478,1.00674588336632,-0.465521162264555
+"site","n","bias","MAE","RMSE","Shapiro_raw_p","Shapiro_log_p","paired_test","paired_test_p","SMA_slope","SMA_intercept"
+"carlosbothelos",250,-0.3596,2.1928,2.99722538358396,5.33129719666179e-06,0.00291362661632104,"Wilcoxon signed-rank test on log scale",0.0273100331149478,1.00674588336632,-0.465521162264555

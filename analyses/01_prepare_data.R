@@ -72,23 +72,38 @@ assis <- clean_heights(assis)
 caetetus <- clean_heights(caetetus)
 
 
+
+# Save cleaned field datasets
+writexl::write_xlsx(
+  assis,
+  here::here("data", "derived-data", "assis_clean.xlsx")
+)
+
+writexl::write_xlsx(
+  caetetus,
+  here::here("data", "derived-data", "caetetus_clean.xlsx")
+)
+
+writexl::write_xlsx(
+  carlosbothelos,
+  here::here("data", "derived-data", "carlosbothelos_clean.xlsx")
+)
+
 # Reclassify height strata for Assis only
-q.breaks <- c(1.5, 7, 9, 12, 25)
+assis_reclassified <- assis
 
-assis_cleansample <- assis |>
-  dplyr::mutate(
-    stratum = as.character(cut(
-      Hmax,
-      breaks = q.breaks,
-      include.lowest = TRUE,
-      labels = c("S1", "S2", "S3", "S4")
-    ))
-  )
+q.breaks <- c(1.5, 7.5, 10, 12.5, Inf)
 
-# Randomly select 50 trees per stratum
+assis_reclassified$stratum <- cut(
+  assis_reclassified$Hmax,
+  breaks = q.breaks,
+  include.lowest = TRUE,
+  labels = c("S1", "S2", "S3", "S4")
+)
+# Random subsampling of stratified trees
 set.seed(123)
 
-assis_stratified <- assis_cleansample |>
+assis_stratified <- assis_reclassified |>
   dplyr::filter(sample_type == "stratified",
                 !is.na(stratum)) |>
   dplyr::group_by(stratum) |>
@@ -96,26 +111,40 @@ assis_stratified <- assis_cleansample |>
   dplyr::ungroup()
 
 # Retain all tall_extra trees
-assis_tall_extra <- assis_cleansample |>
+assis_tall_extra <- assis_reclassified |>
   dplyr::filter(sample_type == "tall_extra")
 
 # Combine the two samples
-assis_cleansample <- dplyr::bind_rows(
+assis_reclassified <- dplyr::bind_rows(
   assis_stratified,
   assis_tall_extra
 )
 
 # Check final sample distribution
-table(assis_cleansample$stratum,
-      assis_cleansample$sample_type,
-      useNA = "ifany")
+table(assis_reclassified$stratum,
+      assis_reclassified$sample_type)
 
-nrow(assis_cleansample)
+nrow(assis_reclassified)
 
+# Save reclassified and subsampled dataset
+writexl::write_xlsx(
+  assis_reclassified,
+  here::here("data", "derived-data", "assis_reclassified.xlsx")
+)
 
+# Check the new sample distribution
+table(
+  assis_reclassified$stratum,
+  assis_reclassified$sample_type,
+  useNA = "ifany"
+)
 
-writexl::write_xlsx(assis, here::here("data", "derived-data", "assis_clean.xlsx"))
-writexl::write_xlsx(caetetus, here::here("data", "derived-data", "caetetus_clean.xlsx"))
-writexl::write_xlsx(carlosbothelos, here::here("data", "derived-data", "carlosbothelos_clean.xlsx"))
-writexl::write_xlsx(assis_cleansample, here::here("data", "derived-data", "assis_cleansample.xlsx"))
+# Check that no trees have been removed
+nrow(assis)
+nrow(assis_reclassified)
 
+# Save reclassified dataset
+writexl::write_xlsx(
+  assis_reclassified,
+  here::here("data", "derived-data", "assis_reclassified.xlsx")
+)

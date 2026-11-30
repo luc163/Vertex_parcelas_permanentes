@@ -1,2 +1,2 @@
-"site","n","bias","MAE","RMSE","Shapiro_p","paired_test","paired_test_p","SMA_slope","SMA_intercept"
-"assis",240,2.223125,2.66020833333333,3.4734423967202,0.158469822001308,"Paired t-test on log scale",5.92576280937219e-33,1.12050833524075,1.11899248425976
+"site","n","bias","MAE","RMSE","Shapiro_raw_p","Shapiro_log_p","paired_test","paired_test_p","SMA_slope","SMA_intercept"
+"assis",237,2.27869198312236,2.76308016877637,3.54848425476697,0.0382175549733173,0.460423799376982,"Paired t-test on log scale",4.57327682799168e-32,1.11387180255423,1.21254921401808
