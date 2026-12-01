@@ -3,10 +3,6 @@
 
 # All valid paired trees are included (stratified + tall_extra).
 
-
-# 1. PACKAGES 
-install.packages(c("car", "performance", "see"))
-install.packages("qqplotr")
 # Run this command once if any package is missing:
 # install.packages(c("readxl", "dplyr", "ggplot2", "smatr"))
 library(readxl)
@@ -45,6 +41,11 @@ stratum_labels <- list(
     S3 = "12.5-17.5",
     S4 = "17.5-40"
   )
+)
+site_titles <- c(
+  assis = "Savanna forest",
+  caetetus = "Semideciduous forest",
+  carlosbothelos = "Atlantic rainforest"
 )
 
 #create output folder if it doesn't exist
@@ -407,10 +408,10 @@ for (site in names(files)) {
   # 6.4 Diagnostics by height stratum.
   stratum_plot <- ggplot(site_data, aes(x = stratum, y = DeltaH)) +
     geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot() +
+    geom_boxplot(notch = TRUE) +
     scale_x_discrete(labels = stratum_labels[[site]]) +
     labs(
-      title = paste(site, "- Visual minus Vertex by height stratum"),
+      title = paste(site_titles[[site]], "- Visual minus Vertex by height stratum"),
       x = "Height class (m)",
       y = "DeltaH (m)"
     ) + plot_theme
@@ -422,10 +423,10 @@ for (site in names(files)) {
     site_data, aes(x = stratum, y = DeltaH_log)
   ) +
     geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot() +
+    geom_boxplot(notch = TRUE) +
     scale_x_discrete(labels = stratum_labels[[site]]) +
     labs(
-      title = paste(site, "- Log height ratio by stratum"),
+      title = paste(site_titles[[site]], "- Log height ratio by stratum"),
       x = "Height class (m)",
       y = "log(Visual / Vertex)"
     ) + plot_theme
@@ -446,7 +447,7 @@ for (site in names(files)) {
   # 6.6 Diagnostics by straight/inclined stem form.
   stem_plot <- ggplot(stem_data, aes(x = stem_form, y = DeltaH)) +
     geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot() +
+    geom_boxplot(notch = TRUE) +
     labs(
       title = paste(site, "- Visual minus Vertex by stem form"),
       x = "stem_form", y = "DeltaH (m)"
@@ -456,13 +457,49 @@ for (site in names(files)) {
   # 6.7 Diagnostics by good/uncertain height quality.
   quality_plot <- ggplot(quality_data, aes(x = height_quality, y = DeltaH)) +
     geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot() +
+    geom_boxplot(notch = TRUE) +
     labs(
       title = paste(site, "- Visual minus Vertex by height quality"),
       x = "height_quality", y = "DeltaH (m)"
     ) + plot_theme
   save_plot(quality_plot, "DeltaH_by_height_quality")
 
+  # 6.8 SENSITIVITY ANALYSIS - STRAIGHT TREES ONLY
+  
+  # Straight trees only
+  straight_data <- site_data %>%
+    filter(stem_form == "straight")
+  
+  # DeltaH by stratum
+  straight_delta_plot <- ggplot(
+    straight_data, aes(x = stratum, y = DeltaH)
+  ) +
+    geom_hline(yintercept = 0, linetype = "dashed") +
+    geom_boxplot(notch = TRUE) +
+    scale_x_discrete(labels = stratum_labels[[site]]) +
+    labs(
+      title = paste(site_titles[[site]], "- Straight trees only"),
+      x = "Height class (m)",
+      y = "DeltaH (m)"
+    ) + plot_theme
+  
+  save_plot(straight_delta_plot, "straight_DeltaH_by_stratum")
+  
+  # Log DeltaH by stratum
+  straight_log_plot <- ggplot(
+    straight_data, aes(x = stratum, y = DeltaH_log)
+  ) +
+    geom_hline(yintercept = 0, linetype = "dashed") +
+    geom_boxplot(notch = TRUE) +
+    scale_x_discrete(labels = stratum_labels[[site]]) +
+    labs(
+      title = paste(site_titles[[site]], "- Straight trees only"),
+      x = "Height class (m)",
+      y = "log(Visual / Vertex)"
+    ) + plot_theme
+  
+  save_plot(straight_log_plot, "straight_DeltaH_log_by_stratum")
+  
   message(
     site, ": n = ", nrow(site_data),
     ", bias = ", round(bias, 2),

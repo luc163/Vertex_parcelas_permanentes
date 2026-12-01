@@ -13,6 +13,10 @@ Description: Research compendium for the paper on tree height
     analyses and produce all figures and tables of the paper.
 License: GPL (>= 2)
 Imports:
+car, 
+performance,
+  see,
+qqplotr, 
     devtools,
     dplyr,
     ggplot2,

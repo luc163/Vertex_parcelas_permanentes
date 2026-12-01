@@ -21,8 +21,16 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 sites_to_run <- c("assis", "caetetus", "carlosbothelos")
 n_trees <- 200L               # target: up to 50 STRATIFIED trees per DBH size class
 # ALL eligible tall_extra trees are included, without subsampling.
-only_good_quality <- FALSE   # TRUE only for quality sensitivity analyses
+only_good_quality <- FALSE   # TRUE only for quality sensitivity 
 
+site_titles <- c(
+  assis = "Savanna forest",
+  caetetus = "Semideciduous forest",
+  carlosbothelos = "Atlantic rainforest"
+)
+
+dh_x_max <- 150
+dh_y_max <- 40
 # Identified palm genera (family Arecaceae); identification by genus, not species.
 # Also detects records explicitly labelled Arecaceae/Palmae/palm.
 palm_genera <- c(
@@ -48,7 +56,7 @@ is_palm_record <- function(data) {
   flagged
 }
 
-run_site <- function(site) {
+run_site <- function(site, straight_only = FALSE) {
   cat("\n========================================\n")
   cat("D-H analysis: ", site, "\n", sep = "")
   cat("========================================\n")
@@ -95,13 +103,13 @@ eligible_trees <- raw_data %>%
 # 2. SUBSETTING BEFORE FITTING MODELS
 # DBH quartiles
 if (site == "assis") {
-  dbh_breaks <- c(-Inf, 7, 10, 20, Inf)
+  dbh_breaks <- c(-Inf, 10, 20, 30, Inf)
   
 } else if (site == "caetetus") {
-  dbh_breaks <- c(-Inf, 8, 13, 30, Inf)
+  dbh_breaks <- c(-Inf, 10, 30, 50, Inf)
   
 } else if (site == "carlosbothelos") {
-  dbh_breaks <- c(-Inf, 8, 16, 32, Inf)
+  dbh_breaks <- c(-Inf, 10, 30, 50, Inf)
   
 } else {
   stop("Define fixed DBH size-class boundaries for this site first.")
@@ -121,7 +129,7 @@ eligible_trees$DBH_size_class <- cut(
   breaks = dbh_breaks,
   right = FALSE,
   include.lowest = TRUE,
-  labels = c("S1", "S2", "S3", "S4")
+  labels = c("D1", "D2", "D3", "D4")
 )
 
 cat("\nSite:", site, "\n")
@@ -150,6 +158,15 @@ stopifnot(
   all(table(sampled_stratified$DBH_size_class) <= n_per_class)
 )
 
+if (straight_only) {
+  sampled_stratified <- sampled_stratified %>%
+    filter(stem_form == "straight")
+  
+  sampled_trees <- bind_rows(
+    sampled_stratified, tall_extra_trees
+  )
+}
+
 cat("\nSelected trees by sample_type and DBH class:\n")
 print(table(sampled_trees$sample_type, sampled_trees$DBH_size_class))
 cat("Selected stratified:", nrow(sampled_stratified), "\n")
@@ -159,11 +176,12 @@ if (nrow(sampled_trees) < 20L) {
   stop("Too few trees: reconsider class boundaries and sample size.")
 }
 
-# All outputs are saved under heights_comp/analyses/DH_relationship/
+# All outputs are saved under heights_comp/outputs/DH_relationship/
 out_prefix <- file.path(
   out_dir,
   paste0("DH_", site, "_stratified_plus_all_tall_extra",
-         if (only_good_quality) "_good_quality" else "")
+         if (only_good_quality) "_good_quality" else "",
+         if (straight_only) "_straight_stratified" else "")
 )
 
 write.csv(sampled_trees, paste0(out_prefix, "_subsample.csv"), row.names = FALSE)
@@ -253,8 +271,12 @@ line_colors <- seq_along(models)
 
 pdf(paste0(out_prefix, "_five_models.pdf"), width = 8, height = 6)
 plot(H_Vertex_mean ~ new_DBH, data = sampled_trees,
-     xlab = "DBH (cm)", ylab = "Vertex mean height (m)",
-     main = paste("D-H models -", site), pch = 16)
+     xlab = "DBH (cm)",
+     ylab = "Vertex mean height (m)",
+     main = paste("D-H models -", site_titles[[site]]),
+     pch = 16,
+     xlim = c(0, dh_x_max),
+     ylim = c(0, dh_y_max))
 for (i in seq_along(models)) {
   predictions <- tryCatch(
     predict(models[[i]], newdata = curve_data),
@@ -280,7 +302,7 @@ print(tryCatch(confint(winner_model),
 pdf(paste0(out_prefix, "_residuals.pdf"), width = 8, height = 6)
 plot(sampled_trees$new_DBH, residuals(winner_model),
      xlab = "DBH (cm)", ylab = "Observed - fitted height (m)", pch = 16,
-     main = paste("Residuals -", winner_name, "-", site))
+     main = paste("Residuals -", winner_name, "-", site_titles[[site]]))
 abline(h = 0, lty = 2)
 dev.off()
 
@@ -301,4 +323,8 @@ cat("\nOutputs saved in: ", out_dir, "\n", sep = "")
 
 # Each site is analysed independently; tables and figures have site-specific names.
 results_by_site <- setNames(lapply(sites_to_run, run_site), sites_to_run)
+results_straight <- setNames(
+  lapply(sites_to_run, run_site, straight_only = TRUE),
+  sites_to_run
+)
 cat("\nAll requested sites processed.\n")
