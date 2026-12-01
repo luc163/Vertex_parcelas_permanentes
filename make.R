@@ -25,5 +25,5 @@ devtools::load_all(here::here())
 
 source(here::here("analyses", "01_prepare_data.R"))
 source(here::here("analyses", "02_height_comparison.R"))
-source(here::here("analyses", "03_preparing_plots.R"))
-source(here::here("analyses", "04_manuscript_numbers.R"))
+source(here::here("analyses", "AGB_method_comparison.R")) 
+source(here::here("analyses", "DH_Scaranello_3sites_no_palms.R"))
