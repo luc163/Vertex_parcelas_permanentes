@@ -14,7 +14,8 @@ library(dplyr)
 # --------------------------------------------------------------
 # 1. PROJECT PATHS AND INPUT DATA
 # --------------------------------------------------------------
-project_dir <- "C:/Users/Lucre/OneDrive/Desktop/FIELDWORKS/heights_comp"
+# project_dir <- "C:/Users/Lucre/OneDrive/Desktop/FIELDWORKS/heights_comp"
+project_dir <- here::here()
 data_dir <- file.path(project_dir, "data", "derived-data")
 out_dir  <- file.path(project_dir, "analyses", "DH_relationship")
 

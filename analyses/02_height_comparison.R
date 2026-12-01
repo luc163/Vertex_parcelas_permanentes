@@ -5,8 +5,8 @@
 
 
 # 1. PACKAGES 
-install.packages(c("car", "performance", "see"))
-install.packages("qqplotr")
+# install.packages(c("car", "performance", "see"))
+# install.packages("qqplotr")
 # Run this command once if any package is missing:
 # install.packages(c("readxl", "dplyr", "ggplot2", "smatr"))
 library(readxl)
@@ -16,7 +16,7 @@ library(smatr)
 library(car)
 library(performance)
 # 2. INPUT AND OUTPUT PATHS 
-data_dir <- "C:/Users/Lucre/OneDrive/Desktop/FIELDWORKS/heights_comp/data/derived-data"
+data_dir <- "./data/derived-data"
 out_dir <- here::here("outputs", "method comparison")
 
 files <- c(
@@ -37,13 +37,13 @@ stratum_labels <- list(
     S1 = "1.5-7.5",
     S2 = "7.5-12.5",
     S3 = "12.5-17.5",
-    S4 = "17.5-40"
+    S4 = ">17.5"
   ),
   carlosbothelos = c(
     S1 = "1.5-7.5",
     S2 = "7.5-12.5",
     S3 = "12.5-17.5",
-    S4 = "17.5-40"
+    S4 = ">17.5"
   )
 )
 
