@@ -9,7 +9,7 @@ heightscomp <img src="man/figures/compendium-sticker.png" align="right" style="f
 
 ## Overview
 
-This research compendium contains the code behind the paper **"Title of the height-comparison paper"**.
+This research compendium contains the code behind the MSc project of Lucrezia Ferrante.
 
 ## Content
 
