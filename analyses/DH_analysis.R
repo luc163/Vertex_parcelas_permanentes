@@ -1,7 +1,5 @@
-# D-H RELATIONSHIP - adapted from Renato's exercise
+# D-H RELATIONSHIP 
 # Five D-H models selected from Scaranello et al. (2012), Table 1.
-# All ORIGINAL Excel column names are retained (new_DBH, H_Vertex_mean, Hmax, etc.).
-# This is Analysis 2: it does NOT calculate AGB or compare Visual vs Vertex.
 # Sampling design: randomly select up to 50 stratified trees per DBH class,
 # then include ALL eligible tall_extra trees without resampling.
 # All identified palms (Arecaceae) are excluded from ALL three sites.
@@ -11,13 +9,12 @@
 library(readxl)
 library(dplyr)
 
-# --------------------------------------------------------------
 # 1. PROJECT PATHS AND INPUT DATA
 # --------------------------------------------------------------
 # project_dir <- "C:/Users/Lucre/OneDrive/Desktop/FIELDWORKS/heights_comp"
 project_dir <- here::here()
 data_dir <- file.path(project_dir, "data", "derived-data")
-out_dir  <- file.path(project_dir, "analyses", "DH_relationship")
+out_dir  <- file.path(project_dir, "outputs", "DH_relationship")
 
 # Create the output folder automatically if needed.
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -26,8 +23,16 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 sites_to_run <- c("assis", "caetetus", "carlosbothelos")
 n_trees <- 200L               # target: up to 50 STRATIFIED trees per DBH size class
 # ALL eligible tall_extra trees are included, without subsampling.
-only_good_quality <- FALSE   # TRUE only for quality sensitivity analyses
+only_good_quality <- FALSE   # TRUE only for quality sensitivity 
 
+site_titles <- c(
+  assis = "Savanna forest",
+  caetetus = "Semideciduous forest",
+  carlosbothelos = "Atlantic rainforest"
+)
+
+dh_x_max <- 150
+dh_y_max <- 40
 # Identified palm genera (family Arecaceae); identification by genus, not species.
 # Also detects records explicitly labelled Arecaceae/Palmae/palm.
 palm_genera <- c(
@@ -53,12 +58,16 @@ is_palm_record <- function(data) {
   flagged
 }
 
-run_site <- function(site) {
+run_site <- function(site, straight_only = FALSE) {
   cat("\n========================================\n")
   cat("D-H analysis: ", site, "\n", sep = "")
   cat("========================================\n")
 
-  input_file <- file.path(data_dir, paste0(site, "_clean.xlsx"))
+  input_file <- file.path(
+    data_dir,
+    if (site == "assis") "assis_reclassified.xlsx"
+    else paste0(site, "_clean.xlsx")
+  )
 if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
 }
@@ -84,7 +93,6 @@ if (nrow(excluded_palms) > 0) {
 }
 raw_data <- raw_data[!palm_flag, , drop = FALSE]
 
-# Keep the Excel names exactly as they are: NO renaming to DBH, H or H_visual.
 # Preserve the original 'stratum': those are field HEIGHT strata, not DBH classes.
 eligible_trees <- raw_data %>%
   mutate(
@@ -94,20 +102,22 @@ eligible_trees <- raw_data %>%
   filter(!is.na(new_DBH), new_DBH > 0,
          !is.na(H_Vertex_mean), H_Vertex_mean > 0)
 
-# --------------------------------------------------------------
 # 2. SUBSETTING BEFORE FITTING MODELS
-#    Fixed DBH intervals, NOT height quantiles.
-# --------------------------------------------------------------
+# DBH quartiles
 if (site == "assis") {
-  dbh_breaks <- c(-Inf, 8, 12, 20, Inf)
-} else if (site %in% c("caetetus", "carlosbothelos")) {
-  # Carlos Botelho: provisional same boundaries as Caetetus.
   dbh_breaks <- c(-Inf, 10, 20, 30, Inf)
+  
+} else if (site == "caetetus") {
+  dbh_breaks <- c(-Inf, 10, 30, 50, Inf)
+  
+} else if (site == "carlosbothelos") {
+  dbh_breaks <- c(-Inf, 10, 30, 50, Inf)
+  
 } else {
   stop("Define fixed DBH size-class boundaries for this site first.")
 }
 
-# These limits are PROVISIONAL and should be agreed with Renato.
+# These limits are PROVISIONAL
 # Scaranello et al. used other DBH size-class boundaries.
 eligible_trees <- eligible_trees %>%
   filter(sample_type %in% c("stratified", "tall_extra"))
@@ -121,7 +131,7 @@ eligible_trees$DBH_size_class <- cut(
   breaks = dbh_breaks,
   right = FALSE,
   include.lowest = TRUE,
-  labels = c("S1", "S2", "S3", "S4")
+  labels = c("D1", "D2", "D3", "D4")
 )
 
 cat("\nSite:", site, "\n")
@@ -150,6 +160,15 @@ stopifnot(
   all(table(sampled_stratified$DBH_size_class) <= n_per_class)
 )
 
+if (straight_only) {
+  sampled_stratified <- sampled_stratified %>%
+    filter(stem_form == "straight")
+  
+  sampled_trees <- bind_rows(
+    sampled_stratified, tall_extra_trees
+  )
+}
+
 cat("\nSelected trees by sample_type and DBH class:\n")
 print(table(sampled_trees$sample_type, sampled_trees$DBH_size_class))
 cat("Selected stratified:", nrow(sampled_stratified), "\n")
@@ -159,11 +178,12 @@ if (nrow(sampled_trees) < 20L) {
   stop("Too few trees: reconsider class boundaries and sample size.")
 }
 
-# All outputs are saved under heights_comp/analyses/DH_relationship/
+# All outputs are saved under heights_comp/outputs/DH_relationship/
 out_prefix <- file.path(
   out_dir,
   paste0("DH_", site, "_stratified_plus_all_tall_extra",
-         if (only_good_quality) "_good_quality" else "")
+         if (only_good_quality) "_good_quality" else "",
+         if (straight_only) "_straight_stratified" else "")
 )
 
 write.csv(sampled_trees, paste0(out_prefix, "_subsample.csv"), row.names = FALSE)
@@ -175,10 +195,7 @@ class_counts <- as.data.frame(
 names(class_counts) <- c("sample_type", "DBH_size_class", "n_trees")
 write.csv(class_counts, paste0(out_prefix, "_class_counts.csv"), row.names = FALSE)
 
-# --------------------------------------------------------------
 # 3. FITTING THE FIVE CANDIDATE MODELS
-#    Use ORIGINAL columns 'H_Vertex_mean' and 'new_DBH'.
-# --------------------------------------------------------------
 max_vertex_height <- max(sampled_trees$H_Vertex_mean)
 
 # Nonlinear fits can fail. Report failed fits without stopping every model.
@@ -235,9 +252,7 @@ models <- list(
 models <- Filter(Negate(is.null), models)
 if (length(models) < 2L) stop("Fewer than two models converged.")
 
-# --------------------------------------------------------------
 # 4. COMPARING THE FIT OF THE CANDIDATE MODELS (AIC)
-# --------------------------------------------------------------
 comparison <- data.frame(
   model = names(models),
   AIC = vapply(models, AIC, numeric(1)),
@@ -249,9 +264,7 @@ comparison$n <- nrow(sampled_trees)
 print(comparison, row.names = FALSE)
 write.csv(comparison, paste0(out_prefix, "_AIC.csv"), row.names = FALSE)
 
-# --------------------------------------------------------------
 # 5. PLOTTING THE CANDIDATE MODELS
-# --------------------------------------------------------------
 curve_data <- data.frame(
   new_DBH = seq(min(sampled_trees$new_DBH),
                 max(sampled_trees$new_DBH), length.out = 300)
@@ -260,8 +273,12 @@ line_colors <- seq_along(models)
 
 pdf(paste0(out_prefix, "_five_models.pdf"), width = 8, height = 6)
 plot(H_Vertex_mean ~ new_DBH, data = sampled_trees,
-     xlab = "DBH (cm)", ylab = "Vertex mean height (m)",
-     main = paste("D-H models -", site), pch = 16)
+     xlab = "DBH (cm)",
+     ylab = "Vertex mean height (m)",
+     main = paste("D-H models -", site_titles[[site]]),
+     pch = 16,
+     xlim = c(0, dh_x_max),
+     ylim = c(0, dh_y_max))
 for (i in seq_along(models)) {
   predictions <- tryCatch(
     predict(models[[i]], newdata = curve_data),
@@ -273,9 +290,7 @@ legend("bottomright", legend = names(models), col = line_colors,
        lty = 1, lwd = 2, bty = "n", cex = 0.8)
 dev.off()
 
-# --------------------------------------------------------------
 # 6. DESCRIBING THE BEST-SUPPORTED MODEL
-# --------------------------------------------------------------
 winner_name <- comparison$model[1]
 winner_model <- models[[winner_name]]
 cat("\nBest-supported model (lowest AIC):", winner_name, "\n")
@@ -289,7 +304,7 @@ print(tryCatch(confint(winner_model),
 pdf(paste0(out_prefix, "_residuals.pdf"), width = 8, height = 6)
 plot(sampled_trees$new_DBH, residuals(winner_model),
      xlab = "DBH (cm)", ylab = "Observed - fitted height (m)", pch = 16,
-     main = paste("Residuals -", winner_name, "-", site))
+     main = paste("Residuals -", winner_name, "-", site_titles[[site]]))
 abline(h = 0, lty = 2)
 dev.off()
 
@@ -304,11 +319,14 @@ cat("\nOutputs saved in: ", out_dir, "\n", sep = "")
 # 4. The boundaries for DBH_size_class are provisional and require approval.
 # 5. For unidentified taxa (e.g. "Indet. sp."), palm status cannot be verified
 #    without a family or other taxonomic identification.
-# 6. This script does not calculate AGB (handled under Analysis 1).
 
   invisible(comparison)
 }
 
 # Each site is analysed independently; tables and figures have site-specific names.
 results_by_site <- setNames(lapply(sites_to_run, run_site), sites_to_run)
+results_straight <- setNames(
+  lapply(sites_to_run, run_site, straight_only = TRUE),
+  sites_to_run
+)
 cat("\nAll requested sites processed.\n")

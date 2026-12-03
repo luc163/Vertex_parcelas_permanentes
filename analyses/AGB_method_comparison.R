@@ -1,9 +1,7 @@
-# ============================================================================
+
 # ANALYSIS 1 - METHOD COMPARISON: AGB visual vs AGB Vertex
 # Wood density: Global Wood Density Database v2.2 (GWDD, Fischer et al. 2026)
-# ============================================================================
-# Stand-alone script OR add-on after your height method comparison.
-# Uses explicit Windows project path; no need to change the working directory.
+
 # Files needed inside data/raw-data:
 #   gwddagg_v2.2_binomial.csv
 #   gwddagg_v2.2_genus.csv
@@ -11,24 +9,23 @@
 #   assis_clean.xlsx
 #   caetetus_clean.xlsx
 # Outputs: analysis/AGB_method_comparison/
-# No built-in BIOMASS database, no invented default wood-density values.
-# ============================================================================
+
 
 library(readxl)
 library(dplyr)
 library(ggplot2)
 
-# 1. PROJECT SETTINGS -------------------------------------------------------
-site <- "assis"           # change to "caetetus" for the second site
+# 1. PROJECT SETTINGS 
+for (site in c("assis", "caetetus", "carlosbothelos")) {          
 site <- tolower(site)
-if (!site %in% c("assis", "caetetus")) {
+if (!site %in% c("assis", "caetetus", "carlosbothelos")) {
   stop("site must be 'assis' or 'caetetus'")
 }
 
 project_dir <- "C:/Users/Lucre/OneDrive/Desktop/FIELDWORKS/heights_comp"
 raw_dir <- file.path(project_dir, "data", "raw-data")
 derived_dir <- file.path(project_dir, "data", "derived-data")
-out_dir <- file.path(project_dir, "analysis", "AGB_method_comparison")
+out_dir <- file.path(project_dir, "outputs", "AGB_method_comparison")
 if (!dir.exists(raw_dir)) {
   stop("Folder not found: ", raw_dir,
        "\nCheck the Windows folder path above.")
@@ -41,14 +38,14 @@ for (f in c(binomial_file, genus_file)) {
   if (!file.exists(f)) stop("GWDD file missing: ", f)
 }
 
-excel_name <- paste0(site, "_clean.xlsx")
+excel_name <- if (site == "assis") "assis_reclassified.xlsx" else paste0(site, "_clean.xlsx")
 input_file <- file.path(derived_dir, excel_name)
 if (!file.exists(input_file)) {
   stop("Cleaned Excel file missing: ", input_file,
        "\nCheck the data/derived-data folder.")
 }
 
-# 2. LOAD PAIRED TREE HEIGHTS ----------------------------------------------
+# 2. LOAD PAIRED TREE HEIGHTS 
 raw_agb <- readxl::read_excel(input_file)
 required <- c("num_tag", "scientificName", "sample_type", "new_DBH",
               "Hmax", "H_Vertex_mean", "height_quality")
@@ -76,7 +73,7 @@ if (nrow(agb_data) == 0) stop("No trees with valid paired height measurements.")
 
 # The Chave 2014 woody-tree equation is not automatically appropriate for palms.
 # Update this list after checking the taxonomic inventory of any further sites.
-palm_genera <- c("Syagrus", "Euterpe", "Attalea", "Bactris", "Geonoma")
+palm_genera <- c("Syagrus", "Euterpe", "Attalea", "Bactris", "Geonoma", "Astrocaryum")
 first_word <- sub("[[:space:]].*$", "", agb_data$scientificName)
 is_palm <- first_word %in% palm_genera
 cat("Palm records excluded from AGB analysis:", sum(is_palm), "\n")
@@ -341,7 +338,7 @@ if (any(check_idx)) {
 }
 
 cat("\nResults saved in:", out_dir, "\n")
-
+}
 # References:
 # Chave et al. (2014), Global Change Biology, DOI 10.1111/gcb.12629
 # Fischer et al. (2026), New Phytologist, DOI 10.1111/nph.70860
