@@ -1,44 +1,38 @@
 Site: carlosbothelos
-Number of trees: 250
+Number of trees: 183
 
 Linear model with centered covariates:
 
 Call:
-lm(formula = d ~ incl_c + block_c, data = df)
+lm(formula = d ~ block_c, data = df)
 
 Residuals:
      Min       1Q   Median       3Q      Max 
--0.65130 -0.13730  0.03406  0.12541  0.86670 
+-0.65252 -0.11659  0.03325  0.12027  0.47793 
 
 Coefficients:
-            Estimate Std. Error t value Pr(>|t|)   
-(Intercept) -0.03151    0.01255  -2.510  0.01270 * 
-incl_c       0.11025    0.03312   3.329  0.00101 **
-block_c     -0.02292    0.03214  -0.713  0.47643   
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) -0.05778    0.01414  -4.085 6.62e-05 ***
+block_c     -0.03092    0.03929  -0.787    0.432    
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-Residual standard error: 0.1985 on 247 degrees of freedom
-Multiple R-squared:  0.04807,	Adjusted R-squared:  0.04036 
-F-statistic: 6.237 on 2 and 247 DF,  p-value: 0.002278
+Residual standard error: 0.1913 on 181 degrees of freedom
+Multiple R-squared:  0.00341,	Adjusted R-squared:  -0.002097 
+F-statistic: 0.6192 on 1 and 181 DF,  p-value: 0.4324
 
 
 Confidence intervals (log scale):
-                  2.5 %       97.5 %
-(Intercept) -0.05623124 -0.006788355
-incl_c       0.04501312  0.175488403
-block_c     -0.08621635  0.040379356
+                  2.5 %      97.5 %
+(Intercept) -0.08568991 -0.02986965
+block_c     -0.10844923  0.04661014
 
 Back-transformed coefficients:
-(Intercept)      incl_c     block_c 
-  0.9689815   1.1165580   0.9773421 
+(Intercept)     block_c 
+  0.9438578   0.9695536 
 
 Back-transformed confidence intervals:
-                2.5 %    97.5 %
-(Intercept) 0.9453205 0.9932346
-incl_c      1.0460416 1.1918282
-block_c     0.9173957 1.0412057
+                2.5 %   97.5 %
+(Intercept) 0.9178788 0.970572
+block_c     0.8972244 1.047713
 
-Variance inflation factors:
-  incl_c  block_c 
-1.366139 1.366139 

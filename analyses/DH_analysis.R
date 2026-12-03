@@ -21,7 +21,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Run all three sites. To run only one, for example: sites_to_run <- "assis"
 sites_to_run <- c("assis", "caetetus", "carlosbothelos")
-n_trees <- 200L               # target: up to 50 STRATIFIED trees per DBH size class
+            
 # ALL eligible tall_extra trees are included, without subsampling.
 only_good_quality <- FALSE   # TRUE only for quality sensitivity 
 
@@ -58,7 +58,7 @@ is_palm_record <- function(data) {
   flagged
 }
 
-run_site <- function(site, straight_only = FALSE) {
+run_site <- function(site) {
   cat("\n========================================\n")
   cat("D-H analysis: ", site, "\n", sep = "")
   cat("========================================\n")
@@ -100,7 +100,8 @@ eligible_trees <- raw_data %>%
     H_Vertex_mean = as.numeric(H_Vertex_mean)
   ) %>%
   filter(!is.na(new_DBH), new_DBH > 0,
-         !is.na(H_Vertex_mean), H_Vertex_mean > 0)
+         !is.na(H_Vertex_mean), H_Vertex_mean > 0,
+         stem_form == "straight")
 
 # 2. SUBSETTING BEFORE FITTING MODELS
 # DBH quartiles
@@ -139,35 +140,17 @@ cat("DBH class boundaries:", paste(dbh_breaks, collapse = ", "), "\n")
 cat("Available trees by sample_type and DBH class:\n")
 print(table(eligible_trees$sample_type, eligible_trees$DBH_size_class))
 
-# A. STRATIFIED: sample randomly up to 50 trees per class (50 = 200/4).
-stratified_pool <- eligible_trees %>% filter(sample_type == "stratified")
-tall_extra_trees <- eligible_trees %>% filter(sample_type == "tall_extra")
-n_per_class <- as.integer(n_trees / 4)
+# Include all eligible straight trees
+sampled_stratified <- eligible_trees |>
+  filter(sample_type == "stratified")
 
-set.seed(1)  # Reproducible random selection of stratified trees
-sampled_stratified <- stratified_pool %>%
-  group_by(DBH_size_class) %>%
-  group_modify(~ slice_sample(.x, n = min(n_per_class, nrow(.x)))) %>%
-  ungroup()
+tall_extra_trees <- eligible_trees |>
+  filter(sample_type == "tall_extra")
 
-# B. TALL_EXTRA: add EVERY eligible extra, regardless of its DBH class.
-# These trees do not count toward the 50-stratified-per-class limit.
-sampled_trees <- bind_rows(sampled_stratified, tall_extra_trees)
-
-stopifnot(
-  nrow(sampled_stratified) <= n_trees,
-  nrow(sampled_trees) == nrow(sampled_stratified) + nrow(tall_extra_trees),
-  all(table(sampled_stratified$DBH_size_class) <= n_per_class)
+sampled_trees <- bind_rows(
+  sampled_stratified,
+  tall_extra_trees
 )
-
-if (straight_only) {
-  sampled_stratified <- sampled_stratified %>%
-    filter(stem_form == "straight")
-  
-  sampled_trees <- bind_rows(
-    sampled_stratified, tall_extra_trees
-  )
-}
 
 cat("\nSelected trees by sample_type and DBH class:\n")
 print(table(sampled_trees$sample_type, sampled_trees$DBH_size_class))
@@ -182,8 +165,7 @@ if (nrow(sampled_trees) < 20L) {
 out_prefix <- file.path(
   out_dir,
   paste0("DH_", site, "_stratified_plus_all_tall_extra",
-         if (only_good_quality) "_good_quality" else "",
-         if (straight_only) "_straight_stratified" else "")
+         if (only_good_quality) "_good_quality" else "")
 )
 
 write.csv(sampled_trees, paste0(out_prefix, "_subsample.csv"), row.names = FALSE)
@@ -207,7 +189,7 @@ safe_nls <- function(model_name, formula, start, lower) {
       start = start,
       algorithm = "port",
       lower = lower,
-      control = nls.control(maxiter = 500, warnOnly = FALSE)
+      control = nls.control(maxiter = 2000, warnOnly = FALSE)
     ),
     error = function(e) {
       message(model_name, " did not converge: ", conditionMessage(e))
@@ -226,14 +208,14 @@ mod_hyperbolic <- safe_nls(
 
 mod_chapman <- safe_nls(
   "Chapman_Richards", H_Vertex_mean ~ a * (1 - exp(-b * new_DBH))^c,
-  start = list(a = 1.3 * max_vertex_height, b = 0.05, c = 1),
-  lower = c(a = 0.0001, b = 0.0001, c = 0.0001)
+  start = list(a = 13 * max_vertex_height, b = 0.001, c = 0.5),
+  lower = c(a = 0.1, b = 0.0001, c = 0.0001)
 )
 
 mod_weibull <- safe_nls(
   "Weibull", H_Vertex_mean ~ a * (1 - exp(-b * new_DBH^c)),
-  start = list(a = 1.3 * max_vertex_height, b = 0.05, c = 1),
-  lower = c(a = 0.0001, b = 0.0001, c = 0.0001)
+  start = list(a = 10 * max_vertex_height, b = 0.1, c = 0.7),
+  lower = c(a = 0.1, b = 0.0001, c = 0.0001)
 )
 
 mod_monomolecular <- safe_nls(
@@ -325,8 +307,4 @@ cat("\nOutputs saved in: ", out_dir, "\n", sep = "")
 
 # Each site is analysed independently; tables and figures have site-specific names.
 results_by_site <- setNames(lapply(sites_to_run, run_site), sites_to_run)
-results_straight <- setNames(
-  lapply(sites_to_run, run_site, straight_only = TRUE),
-  sites_to_run
-)
 cat("\nAll requested sites processed.\n")

@@ -76,7 +76,8 @@ for (site in names(files)) {
   # Read the corrected field dataset without renaming columns.
   file_path <- file.path(data_dir, file_name)
   if (!file.exists(file_path)) stop("Input file not found: ", file_path)
-  site_data <- read_excel(file_path)
+  site_data <- read_excel(file_path) |>
+    filter(stem_form == "straight")
 
   required_columns <- c(
     "Hmax", "H_Vertex_m", "H_Vertex_m2", "H_Vertex_mean",
@@ -208,7 +209,7 @@ for (site in names(files)) {
   df$d <- log(df$Hmax) - log(df$H_Vertex_mean)
   
   # Encode covariates
-  df$incl <- ifelse(df$stem_form == "inclined", 1, 0)
+ 
   df$block <- ifelse(df$height_quality == "uncertain", 1, 0)
   
   # Equivalent to the paired t-test
@@ -216,11 +217,11 @@ for (site in names(files)) {
   summary(lm(d ~ 1, data = df))
   
   # Center covariates
-  df$incl_c <- as.numeric(scale(df$incl, scale = FALSE))
+
   df$block_c <- as.numeric(scale(df$block, scale = FALSE))
   
   # Linear model with covariates
-  m <- lm(d ~ incl_c + block_c, data = df)
+  m <- lm(d ~ block_c, data = df)
   
   summary(m)
   confint(m)
@@ -241,7 +242,7 @@ for (site in names(files)) {
   dev.off()
   
   # Collinearity
-  vif_results <- car::vif(m)
+  vif_results <- NA_real_
   
   # Overall model checks
   model_check <- performance::check_model(m)
@@ -323,9 +324,8 @@ for (site in names(files)) {
       "",
       "Back-transformed confidence intervals:",
       capture.output(exp(confint(m))),
-      "",
-      "Variance inflation factors:",
-      capture.output(vif_results)
+      ""
+  
     ),
     file.path(out_dir, paste0(site, "_covariate_model.txt"))
   )
@@ -447,16 +447,6 @@ for (site in names(files)) {
     ) + plot_theme
   save_plot(dbh_plot, "DeltaH_vs_DBH")
 
-  # 6.6 Diagnostics by straight/inclined stem form.
-  stem_plot <- ggplot(stem_data, aes(x = stem_form, y = DeltaH)) +
-    geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot(notch = TRUE) +
-    labs(
-      title = paste(site, "- Visual minus Vertex by stem form"),
-      x = "stem_form", y = "DeltaH (m)"
-    ) + plot_theme
-  save_plot(stem_plot, "DeltaH_by_stem_form")
-
   # 6.7 Diagnostics by good/uncertain height quality.
   quality_plot <- ggplot(quality_data, aes(x = height_quality, y = DeltaH)) +
     geom_hline(yintercept = 0, linetype = "dashed") +
@@ -467,48 +457,6 @@ for (site in names(files)) {
     ) + plot_theme
   save_plot(quality_plot, "DeltaH_by_height_quality")
 
-  # 6.8 SENSITIVITY ANALYSIS - STRAIGHT TREES ONLY
-  
-  # Straight trees only
-  straight_data <- site_data %>%
-    filter(stem_form == "straight")
-  
-  # DeltaH by stratum
-  straight_delta_plot <- ggplot(
-    straight_data, aes(x = stratum, y = DeltaH)
-  ) +
-    geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot(notch = TRUE) +
-    scale_x_discrete(labels = stratum_labels[[site]]) +
-    labs(
-      title = paste(site_titles[[site]], "- Straight trees only"),
-      x = "Height class (m)",
-      y = "DeltaH (m)"
-    ) + plot_theme
-  
-  save_plot(straight_delta_plot, "straight_DeltaH_by_stratum")
-  
-  # Log DeltaH by stratum
-  straight_log_plot <- ggplot(
-    straight_data, aes(x = stratum, y = DeltaH_log)
-  ) +
-    geom_hline(yintercept = 0, linetype = "dashed") +
-    geom_boxplot(notch = TRUE) +
-    scale_x_discrete(labels = stratum_labels[[site]]) +
-    labs(
-      title = paste(site_titles[[site]], "- Straight trees only"),
-      x = "Height class (m)",
-      y = "log(Visual / Vertex)"
-    ) + plot_theme
-  
-  save_plot(straight_log_plot, "straight_DeltaH_log_by_stratum")
-  
-  message(
-    site, ": n = ", nrow(site_data),
-    ", bias = ", round(bias, 2),
-    ", MAE = ", round(MAE, 2),
-    ", RMSE = ", round(RMSE, 2)
-  )
   
   # Keep results in the Global Environment
   assign(paste0(site, "_data"), site_data)
@@ -539,7 +487,7 @@ for (site in names(files)) {
   assign(paste0(site, "_covariate_data"), df)
   assign(paste0(site, "_covariate_model"), m)
   assign(paste0(site, "_covariate_CI"), confint(m))
-  assign(paste0(site, "_covariate_VIF"), car::vif(m))
+  
   
   assign(paste0(site, "_stratum_log_plot"), stratum_log_plot)
 

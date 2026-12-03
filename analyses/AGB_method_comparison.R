@@ -46,7 +46,8 @@ if (!file.exists(input_file)) {
 }
 
 # 2. LOAD PAIRED TREE HEIGHTS 
-raw_agb <- readxl::read_excel(input_file)
+raw_agb <- readxl::read_excel(input_file) |>
+  dplyr::filter(stem_form == "straight")
 required <- c("num_tag", "scientificName", "sample_type", "new_DBH",
               "Hmax", "H_Vertex_mean", "height_quality")
 missing_cols <- setdiff(required, names(raw_agb))

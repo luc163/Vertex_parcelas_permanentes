@@ -5,7 +5,7 @@ Shapiro-Wilk test of raw paired differences:
 	Shapiro-Wilk normality test
 
 data:  site_data$DeltaH
-W = 0.95509, p-value = 6.106e-07
+W = 0.94635, p-value = 7.839e-06
 
 
 Shapiro-Wilk test of log height ratios:
@@ -13,20 +13,25 @@ Shapiro-Wilk test of log height ratios:
 	Shapiro-Wilk normality test
 
 data:  site_data$DeltaH_log
-W = 0.94924, p-value = 1.397e-07
+W = 0.99291, p-value = 0.613
 
 
-Paired test: Wilcoxon signed-rank test on log scale
+Paired test: Paired t-test on log scale
 
-	Wilcoxon signed rank test with continuity correction
+	One Sample t-test
 
 data:  site_data$DeltaH_log
-V = 17682, p-value = 0.03518
-alternative hypothesis: true location is not equal to 0
+t = -1.3891, df = 161, p-value = 0.1667
+alternative hypothesis: true mean is not equal to 0
+95 percent confidence interval:
+ -0.050133288  0.008728649
+sample estimates:
+  mean of x 
+-0.02070232 
 
 
 Standardised Major Axis regression:
-      group   n        r2          pval     Slope Slope_lowCI Slope_highCI      Int
-group   all 247 0.8654899 1.024414e-108 0.8430081   0.8049987    0.8828122 2.299989
-      Int_lowCI Int_highCI Slope_test Slope_test_p Elev_test Elev_test_p
-group  1.599382   3.000596         NA           NA        NA          NA
+      group   n        r2         pval     Slope Slope_lowCI Slope_highCI      Int  Int_lowCI Int_highCI Slope_test
+group   all 162 0.8498995 8.802644e-68 0.8952893   0.8427705    0.9510809 1.111765 0.08629489   2.137236         NA
+      Slope_test_p Elev_test Elev_test_p
+group           NA        NA          NA

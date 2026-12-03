@@ -90,7 +90,8 @@ writexl::write_xlsx(
 )
 
 # Reclassify height strata for Assis only
-assis_reclassified <- assis
+assis_reclassified <- assis |>
+  dplyr::filter(stem_form == "straight")
 
 q.breaks <- c(1.5, 7.5, 10, 12.5, Inf)
 
@@ -107,7 +108,9 @@ assis_stratified <- assis_reclassified |>
   dplyr::filter(sample_type == "stratified",
                 !is.na(stratum)) |>
   dplyr::group_by(stratum) |>
-  dplyr::slice_sample(n = 50) |>
+  dplyr::group_modify(~ dplyr::slice_sample(
+    .x, n = min(50, nrow(.x))
+  )) |>
   dplyr::ungroup()
 
 # Retain all tall_extra trees

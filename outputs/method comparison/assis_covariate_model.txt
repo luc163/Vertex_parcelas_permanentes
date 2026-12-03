@@ -1,44 +1,38 @@
 Site: assis
-Number of trees: 235
+Number of trees: 176
 
 Linear model with centered covariates:
 
 Call:
-lm(formula = d ~ incl_c + block_c, data = df)
+lm(formula = d ~ block_c, data = df)
 
 Residuals:
      Min       1Q   Median       3Q      Max 
--0.81294 -0.19233 -0.01431  0.17327  0.64011 
+-0.81510 -0.17796 -0.00985  0.18068  0.64266 
 
 Coefficients:
             Estimate Std. Error t value Pr(>|t|)    
-(Intercept)  0.23297    0.01650  14.122  < 2e-16 ***
-incl_c       0.10476    0.03631   2.885  0.00428 ** 
-block_c      0.02340    0.03790   0.618  0.53745    
+(Intercept)  0.18500    0.01825  10.135   <2e-16 ***
+block_c      0.02811    0.05144   0.546    0.585    
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-Residual standard error: 0.2529 on 232 degrees of freedom
-Multiple R-squared:  0.04789,	Adjusted R-squared:  0.03969 
-F-statistic: 5.835 on 2 and 232 DF,  p-value: 0.003369
+Residual standard error: 0.2422 on 174 degrees of freedom
+Multiple R-squared:  0.001713,	Adjusted R-squared:  -0.004024 
+F-statistic: 0.2986 on 1 and 174 DF,  p-value: 0.5854
 
 
 Confidence intervals (log scale):
-                  2.5 %     97.5 %
-(Intercept)  0.20046988 0.26547669
-incl_c       0.03322616 0.17629343
-block_c     -0.05125960 0.09806792
+                  2.5 %    97.5 %
+(Intercept)  0.14897335 0.2210286
+block_c     -0.07342226 0.1296478
 
 Back-transformed coefficients:
-(Intercept)      incl_c     block_c 
-   1.262348    1.110444    1.023680 
+(Intercept)     block_c 
+   1.203220    1.028512 
 
 Back-transformed confidence intervals:
-               2.5 %   97.5 %
-(Intercept) 1.221977 1.304052
-incl_c      1.033784 1.192788
-block_c     0.950032 1.103038
+                2.5 %   97.5 %
+(Intercept) 1.1606421 1.247359
+block_c     0.9292084 1.138427
 
-Variance inflation factors:
-  incl_c  block_c 
-1.162449 1.162449 

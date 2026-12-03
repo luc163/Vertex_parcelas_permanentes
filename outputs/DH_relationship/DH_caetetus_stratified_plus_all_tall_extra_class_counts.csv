@@ -1,9 +1,9 @@
 "sample_type","DBH_size_class","n_trees"
-"stratified","S1",50
-"tall_extra","S1",0
-"stratified","S2",47
-"tall_extra","S2",0
-"stratified","S3",49
-"tall_extra","S3",1
-"stratified","S4",50
-"tall_extra","S4",46
+"stratified","D1",35
+"tall_extra","D1",0
+"stratified","D2",53
+"tall_extra","D2",0
+"stratified","D3",31
+"tall_extra","D3",7
+"stratified","D4",9
+"tall_extra","D4",27
