@@ -24,7 +24,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 sites_to_run <- c("assis", "caetetus", "carlosbothelos")
             
 # ALL eligible tall_extra trees are included, without subsampling.
-only_good_quality <- FALSE   # TRUE only for quality sensitivity 
+only_good_quality <- TRUE   # TRUE only for quality sensitivity 
 
 site_titles <- c(
   assis = "Savanna forest",
