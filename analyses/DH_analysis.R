@@ -8,6 +8,7 @@
 
 library(readxl)
 library(dplyr)
+library(nls.multstart)
 
 # 1. PROJECT PATHS AND INPUT DATA
 # --------------------------------------------------------------
@@ -212,10 +213,17 @@ mod_chapman <- safe_nls(
   lower = c(a = 0.1, b = 0.0001, c = 0.0001)
 )
 
-mod_weibull <- safe_nls(
-  "Weibull", H_Vertex_mean ~ a * (1 - exp(-b * new_DBH^c)),
-  start = list(a = 10 * max_vertex_height, b = 0.1, c = 0.7),
-  lower = c(a = 0.1, b = 0.0001, c = 0.0001)
+set.seed(123)
+
+mod_weibull <- nls_multstart(
+  H_Vertex_mean ~ a * (1 - exp(-b * new_DBH^c)),
+  data = sampled_trees,
+  iter = 1000,
+  start_lower = c(a = 10, b = 0.0001, c = 0.1),
+  start_upper = c(a = 500, b = 0.5, c = 2),
+  lower = c(a = 0.1, b = 0.0001, c = 0.0001),
+  supp_errors = "Y",
+  convergence_count = FALSE
 )
 
 mod_monomolecular <- safe_nls(
@@ -224,12 +232,42 @@ mod_monomolecular <- safe_nls(
   lower = c(a = 0.0001, b = 0.0001, c = 0.0001)
 )
 
+mod_linear <- lm(
+  H_Vertex_mean ~ new_DBH,
+  data = sampled_trees
+)
+
+
+mod_exponential <- nls_multstart(
+  H_Vertex_mean ~ exp(a + b / (new_DBH + 1)),
+  data = sampled_trees,
+  iter = 1000,
+  start_lower = c(a = 2, b = -30),
+  start_upper = c(a = 5, b = -0.1),
+  supp_errors = "Y",
+  convergence_count = FALSE
+)
+
+
+mod_power <- nls_multstart(
+  H_Vertex_mean ~ a * new_DBH^b,
+  data = sampled_trees,
+  iter = 1000,
+  start_lower = c(a = 0.1, b = 0.1),
+  start_upper = c(a = 15, b = 2),
+  lower = c(a = 0.0001, b = 0.0001),
+  supp_errors = "Y",
+  convergence_count = FALSE
+)
 models <- list(
   Logarithmic = mod_logarithmic,
   Hyperbolic_3 = mod_hyperbolic,
   Chapman_Richards = mod_chapman,
   Weibull = mod_weibull,
-  Monomolecular = mod_monomolecular
+  Monomolecular = mod_monomolecular,
+  Linear = mod_linear,
+  Exponential = mod_exponential,
+  Power = mod_power
 )
 models <- Filter(Negate(is.null), models)
 if (length(models) < 2L) stop("Fewer than two models converged.")
@@ -247,47 +285,66 @@ print(comparison, row.names = FALSE)
 write.csv(comparison, paste0(out_prefix, "_AIC.csv"), row.names = FALSE)
 
 # 5. PLOTTING THE CANDIDATE MODELS
+# Select models with delta AIC < log(8)
+selected_models <- models[
+  comparison$model[comparison$delta_AIC < log(8)]
+]
 curve_data <- data.frame(
   new_DBH = seq(min(sampled_trees$new_DBH),
                 max(sampled_trees$new_DBH), length.out = 300)
 )
-line_colors <- seq_along(models)
+line_colors <- seq_along(selected_models)
 
-pdf(paste0(out_prefix, "_five_models.pdf"), width = 8, height = 6)
+pdf(paste0(out_prefix, "_selected_models.pdf"), width = 8, height = 6)
 plot(H_Vertex_mean ~ new_DBH, data = sampled_trees,
      xlab = "DBH (cm)",
      ylab = "Vertex mean height (m)",
      main = paste("D-H models -", site_titles[[site]]),
      pch = 16,
-     xlim = c(0, dh_x_max),
+     xlim = c(0, if (site == "assis") 70 else dh_x_max),
      ylim = c(0, dh_y_max))
-for (i in seq_along(models)) {
+for (i in seq_along(selected_models)) {
   predictions <- tryCatch(
-    predict(models[[i]], newdata = curve_data),
+    predict(selected_models[[i]], newdata = curve_data),
     error = function(e) rep(NA_real_, nrow(curve_data))
   )
   lines(curve_data$new_DBH, predictions, col = line_colors[i], lwd = 2)
 }
-legend("bottomright", legend = names(models), col = line_colors,
+legend("bottomright", legend = names(selected_models), col = line_colors,
        lty = 1, lwd = 2, bty = "n", cex = 0.8)
 dev.off()
 
-# 6. DESCRIBING THE BEST-SUPPORTED MODEL
-winner_name <- comparison$model[1]
-winner_model <- models[[winner_name]]
-cat("\nBest-supported model (lowest AIC):", winner_name, "\n")
-print(summary(winner_model))
-cat("\nEstimated parameters:\n")
-print(coef(winner_model))
-cat("\n95% confidence intervals (if estimable):\n")
-print(tryCatch(confint(winner_model),
-               error = function(e) paste("CI unavailable:", conditionMessage(e))))
+# 6. DESCRIBING THE SUPPORTED MODELS
 
 pdf(paste0(out_prefix, "_residuals.pdf"), width = 8, height = 6)
-plot(sampled_trees$new_DBH, residuals(winner_model),
-     xlab = "DBH (cm)", ylab = "Observed - fitted height (m)", pch = 16,
-     main = paste("Residuals -", winner_name, "-", site_titles[[site]]))
-abline(h = 0, lty = 2)
+
+for (model_name in names(selected_models)) {
+  
+  model <- selected_models[[model_name]]
+  
+  cat("\nSupported model:", model_name, "\n")
+  
+  print(summary(model))
+  
+  cat("\nEstimated parameters:\n")
+  print(coef(model))
+  
+  cat("\n95% confidence intervals (if estimable):\n")
+  print(tryCatch(confint(model),
+                 error = function(e)
+                   paste("CI unavailable:", conditionMessage(e))))
+  
+  plot(
+    sampled_trees$new_DBH, residuals(model),
+    xlab = "DBH (cm)",
+    ylab = "Observed - fitted height (m)",
+    pch = 16,
+    main = paste("Residuals -", model_name, "-", site_titles[[site]])
+  )
+  
+  abline(h = 0, lty = 2)
+}
+
 dev.off()
 
 cat("\nOutputs saved in: ", out_dir, "\n", sep = "")
