@@ -301,7 +301,7 @@ plot(H_Vertex_mean ~ new_DBH, data = sampled_trees,
      ylab = "Vertex mean height (m)",
      main = paste("D-H models -", site_titles[[site]]),
      pch = 16,
-     xlim = c(0, if (site == "assis") 70 else dh_x_max),
+     xlim = c(0, if (site == "assis") 60 else dh_x_max),
      ylim = c(0, dh_y_max))
 for (i in seq_along(selected_models)) {
   predictions <- tryCatch(
