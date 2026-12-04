@@ -1,7 +1,8 @@
 # 02_height_comparison.R
 # Visual vs Vertex tree-height method comparison
 
-# All valid paired trees are included (stratified + tall_extra).
+# Only straight trees with valid paired heights are included
+# (stratified + tall_extra).
 
 # 1. PACKAGES 
 # install.packages(c("car", "performance", "see"))
@@ -187,12 +188,11 @@ for (site in names(files)) {
 
   # Only the categories recorded for this study are used.
   # Trees with missing categories remain in the main analysis.
-  stem_data <- site_data %>%
-    filter(stem_form %in% c("straight", "inclined"))
+ 
   quality_data <- site_data %>%
     filter(height_quality %in% c("good", "uncertain"))
 
-  by_stem_form <- group_metrics(stem_data, "stem_form")
+  
   by_height_quality <- group_metrics(quality_data, "height_quality")
 
   
@@ -201,7 +201,6 @@ for (site in names(files)) {
   
   df <- site_data %>%
     filter(
-      stem_form %in% c("straight", "inclined"),
       height_quality %in% c("good", "uncertain")
     )
   
@@ -278,9 +277,6 @@ for (site in names(files)) {
             row.names = FALSE)
   write.csv(by_stratum,
             file.path(out_dir, paste0(site, "_by_stratum.csv")),
-            row.names = FALSE)
-  write.csv(by_stem_form,
-            file.path(out_dir, paste0(site, "_by_stem_form.csv")),
             row.names = FALSE)
   write.csv(by_height_quality,
             file.path(out_dir, paste0(site, "_by_height_quality.csv")),
@@ -472,7 +468,7 @@ for (site in names(files)) {
   
   # Grouped results
   assign(paste0(site, "_by_stratum"), by_stratum)
-  assign(paste0(site, "_by_stem_form"), by_stem_form)
+ 
   assign(paste0(site, "_by_height_quality"), by_height_quality)
   
   # Graphs
@@ -481,7 +477,7 @@ for (site in names(files)) {
   assign(paste0(site, "_qq_plot"), qq_plot)
   assign(paste0(site, "_stratum_plot"), stratum_plot)
   assign(paste0(site, "_dbh_plot"), dbh_plot)
-  assign(paste0(site, "_stem_plot"), stem_plot)
+  
   assign(paste0(site, "_quality_plot"), quality_plot)
   
   assign(paste0(site, "_covariate_data"), df)

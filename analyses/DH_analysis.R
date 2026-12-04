@@ -24,7 +24,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 sites_to_run <- c("assis", "caetetus", "carlosbothelos")
             
 # ALL eligible tall_extra trees are included, without subsampling.
-only_good_quality <- TRUE   # TRUE only for quality sensitivity 
+only_good_quality <- TRUE  # TRUE only for quality sensitivity 
 
 site_titles <- c(
   assis = "Savanna forest",
@@ -295,7 +295,7 @@ curve_data <- data.frame(
 )
 line_colors <- seq_along(selected_models)
 
-pdf(paste0(out_prefix, "_selected_models.pdf"), width = 8, height = 6)
+png(paste0(out_prefix, "_selected_models.png"),width = 2400, height = 1800, res = 300) 
 plot(H_Vertex_mean ~ new_DBH, data = sampled_trees,
      xlab = "DBH (cm)",
      ylab = "Vertex mean height (m)",
@@ -316,8 +316,6 @@ dev.off()
 
 # 6. DESCRIBING THE SUPPORTED MODELS
 
-pdf(paste0(out_prefix, "_residuals.pdf"), width = 8, height = 6)
-
 for (model_name in names(selected_models)) {
   
   model <- selected_models[[model_name]]
@@ -333,6 +331,8 @@ for (model_name in names(selected_models)) {
   print(tryCatch(confint(model),
                  error = function(e)
                    paste("CI unavailable:", conditionMessage(e))))
+  png(paste0(out_prefix, "_residuals_", model_name, ".png"),
+      width = 2400, height = 1800, res = 300)
   
   plot(
     sampled_trees$new_DBH, residuals(model),
@@ -343,9 +343,9 @@ for (model_name in names(selected_models)) {
   )
   
   abline(h = 0, lty = 2)
-}
 
-dev.off()
+
+dev.off()}
 
 cat("\nOutputs saved in: ", out_dir, "\n", sep = "")
 

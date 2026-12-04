@@ -74,9 +74,24 @@ if (nrow(agb_data) == 0) stop("No trees with valid paired height measurements.")
 
 # The Chave 2014 woody-tree equation is not automatically appropriate for palms.
 # Update this list after checking the taxonomic inventory of any further sites.
-palm_genera <- c("Syagrus", "Euterpe", "Attalea", "Bactris", "Geonoma", "Astrocaryum")
-first_word <- sub("[[:space:]].*$", "", agb_data$scientificName)
-is_palm <- first_word %in% palm_genera
+palm_genera <- c(
+  "Acrocomia", "Allagoptera", "Astrocaryum", "Attalea",
+  "Bactris", "Butia", "Ceroxylon", "Cocos", "Copernicia",
+  "Desmoncus", "Euterpe", "Geonoma", "Iriartea",
+  "Mauritia", "Mauritiella", "Oenocarpus", "Phoenix",
+  "Roystonea", "Socratea", "Syagrus", "Trithrinax",
+  "Wettinia"
+)
+
+scientific_names <- tolower(trimws(ifelse(
+  is.na(agb_data$scientificName), "",
+  as.character(agb_data$scientificName)
+)))
+
+genus <- sub("[[:space:]].*$", "", scientific_names)
+
+is_palm <- genus %in% tolower(palm_genera) |
+  grepl("arecaceae|palmae|palmeira|palm", scientific_names)
 cat("Palm records excluded from AGB analysis:", sum(is_palm), "\n")
 if (any(is_palm)) {
   write.csv(agb_data[is_palm, ],

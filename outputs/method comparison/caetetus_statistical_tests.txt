@@ -31,7 +31,7 @@ sample estimates:
 
 
 Standardised Major Axis regression:
-      group   n        r2         pval     Slope Slope_lowCI Slope_highCI      Int  Int_lowCI Int_highCI Slope_test
-group   all 162 0.8498995 8.802644e-68 0.8952893   0.8427705    0.9510809 1.111765 0.08629489   2.137236         NA
-      Slope_test_p Elev_test Elev_test_p
-group           NA        NA          NA
+      group   n        r2         pval     Slope Slope_lowCI Slope_highCI      Int  Int_lowCI Int_highCI Slope_test Slope_test_p
+group   all 162 0.8498995 8.802644e-68 0.8952893   0.8427705    0.9510809 1.111765 0.08629489   2.137236         NA           NA
+      Elev_test Elev_test_p
+group        NA          NA
