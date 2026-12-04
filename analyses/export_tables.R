@@ -337,4 +337,132 @@ save_as_docx(
   ft_diameter_strata,
   path = file.path(out_dir, "Table_diameter_strata.docx")
 )
+
+# TABLE 6 - HEIGHT METHOD COMPARISON
+
+height_comparison_table <- bind_rows(
+  lapply(sites, function(site) {
+    
+    results <- read_output(
+      file.path(method_dir, paste0(site, "_summary.csv"))
+    )
+    
+    results |>
+      transmute(
+        Site = site_titles[[site]],
+        n = n,
+        `Bias (m)` = bias,
+        `MAE (m)` = MAE,
+        `RMSE (m)` = RMSE,
+        Test = paired_test,
+        p = paired_test_p,
+        `SMA slope` = SMA_slope,
+        `SMA intercept` = SMA_intercept
+      )
+  })
+)
+
+ft_height_comparison <- format_table(height_comparison_table)
+
+# Format p-values separately
+ft_height_comparison <- colformat_double(
+  ft_height_comparison,
+  j = "p",
+  digits = 3
+)
+
+ft_height_comparison <- compose(
+  ft_height_comparison,
+  j = "p",
+  value = as_paragraph(
+    ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
+  )
+)
+
+ft_height_comparison <- align(
+  ft_height_comparison,
+  j = c("Site", "Test"),
+  align = "left", part = "body"
+)
+
+ft_height_comparison <- autofit(ft_height_comparison)
+
+ft_height_comparison <- fit_to_width(
+  ft_height_comparison, max_width = 9.5
+)
+
+save_as_docx(
+  ft_height_comparison,
+  path = file.path(out_dir, "Table_height_comparison.docx"),
+  pr_section = landscape_section
+)
+
+# TABLE 7 - AGB METHOD COMPARISON
+
+agb_comparison_table <- bind_rows(
+  lapply(sites, function(site) {
+    
+    results <- read_output(
+      file.path(
+        agb_dir,
+        paste0("AGB_method_comparison_", site, "_summary.csv")
+      )
+    )
+    
+    results |>
+      transmute(
+        Site = site_titles[[site]],
+        Sample = sample_type,
+        n = n_paired_heights,
+        `n WD` = n_with_wood_density,
+        `Mean Δ (%)` = mean_delta_AGB_pct,
+        `Total visual (Mg)` = total_AGB_visual_Mg,
+        `Total Vertex (Mg)` = total_AGB_vertex_Mg,
+        `Total Δ (Mg)` = total_delta_Mg,
+        `Total Δ (%)` = total_delta_pct
+      )
+  })
+)
+
+# Improve sample type labels
+
+agb_comparison_table$Sample <- dplyr::recode(
+  agb_comparison_table$Sample,
+  "stratified" = "Stratified",
+  "tall_extra" = "Tall extra"
+)
+
+# Format table
+
+ft_agb_comparison <- format_table(agb_comparison_table)
+
+ft_agb_comparison <- align(
+  ft_agb_comparison,
+  j = c("Site", "Sample"),
+  align = "left", part = "body"
+)
+
+# Merge repeated site names
+
+ft_agb_comparison <- merge_v(
+  ft_agb_comparison, j = "Site"
+)
+
+ft_agb_comparison <- valign(
+  ft_agb_comparison, valign = "center"
+)
+
+ft_agb_comparison <- autofit(ft_agb_comparison)
+
+ft_agb_comparison <- fit_to_width(
+  ft_agb_comparison, max_width = 9.5
+)
+
+save_as_docx(
+  ft_agb_comparison,
+  path = file.path(out_dir, "Table_AGB_comparison.docx"),
+  pr_section = landscape_section
+)
+
+
 cat("\nAll tables saved in:", out_dir, "\n")

@@ -452,7 +452,24 @@ for (site in names(files)) {
       x = "height_quality", y = "DeltaH (m)"
     ) + plot_theme
   save_plot(quality_plot, "DeltaH_by_height_quality")
-
+  
+# checking outliers
+  outliers <- site_data %>%
+    group_by(stratum) %>%
+    mutate(
+      Q1 = quantile(DeltaH, 0.25, na.rm = TRUE),
+      Q3 = quantile(DeltaH, 0.75, na.rm = TRUE),
+      IQR = Q3 - Q1
+    ) %>%
+    filter(
+      DeltaH < Q1 - 1.5 * IQR |
+        DeltaH > Q3 + 1.5 * IQR
+    ) %>%
+    ungroup() %>%
+    arrange(desc(abs(DeltaH)))
+  
+  View(outliers)
+  write.csv(outliers, "outliers_check.csv", row.names = FALSE)
   
   # Keep results in the Global Environment
   assign(paste0(site, "_data"), site_data)

@@ -24,7 +24,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 sites_to_run <- c("assis", "caetetus", "carlosbothelos")
             
 # ALL eligible tall_extra trees are included, without subsampling.
-only_good_quality <- TRUE  # TRUE only for quality sensitivity 
+only_good_quality <- FALSE# TRUE only for quality sensitivity 
 
 site_titles <- c(
   assis = "Savanna forest",
@@ -278,12 +278,45 @@ comparison <- data.frame(
   AIC = vapply(models, AIC, numeric(1)),
   row.names = NULL
 )
+
 comparison <- comparison[order(comparison$AIC), ]
 comparison$delta_AIC <- comparison$AIC - min(comparison$AIC)
 comparison$n <- nrow(sampled_trees)
 print(comparison, row.names = FALSE)
 write.csv(comparison, paste0(out_prefix, "_AIC.csv"), row.names = FALSE)
 
+
+# 4b. CHECKING OUTLIERS IN ALL D-H MODELS
+
+DH_residuals <- purrr::imap_dfr(models, function(mod, model_name) {
+  
+  sampled_trees %>%
+    mutate(
+      model = model_name,
+      H_predicted = predict(mod, newdata = sampled_trees),
+      residual = H_Vertex_mean - H_predicted
+    )
+})
+
+DH_outliers <- DH_residuals %>%
+  group_by(model) %>%
+  mutate(
+    Q1 = quantile(residual, 0.25, na.rm = TRUE),
+    Q3 = quantile(residual, 0.75, na.rm = TRUE),
+    IQR = Q3 - Q1
+  ) %>%
+  filter(
+    residual < Q1 - 1.5 * IQR |
+      residual > Q3 + 1.5 * IQR
+  ) %>%
+  ungroup() %>%
+  arrange(desc(abs(residual)))
+
+write.csv(
+  DH_outliers,
+  paste0(out_prefix, "_outliers.csv"),
+  row.names = FALSE
+)
 # 5. PLOTTING THE CANDIDATE MODELS
 # Select models with delta AIC < log(8)
 selected_models <- models[
